@@ -60,7 +60,7 @@ export default function Eventos() {
   }
 
   const filtrados = eventos.filter((e) =>
-    e.nome.toLowerCase().includes(busca.toLowerCase())
+    e.nome.toLowerCase().includes(busca.toLowerCase()),
   );
 
   return (
@@ -68,7 +68,9 @@ export default function Eventos() {
       <header>
         <h1>IFHub</h1>
         <span>Bem-vindo, {usuario?.nome}</span>
-        <Link href="/login" onClick={sair}><LogOut size={20} /> Sair</Link>
+        <Link href="/login" onClick={sair}>
+          <LogOut size={20} /> Sair
+        </Link>
       </header>
 
       {usuario?.tipo === "admin" && (
@@ -88,21 +90,9 @@ export default function Eventos() {
             />
           </div>
 
-          {filtrados.map((evento) => (
-            <article key={evento.id}>
-              <p>Nome: {evento.nome}</p>
-              <div className="info">
-                <p>Data: {evento.data.split("-").reverse().join("/")}</p>
-                <p>Local: {evento.local}</p>
-              </div>
-              <button
-                disabled={inscritos.includes(evento.id)}
-                onClick={() => inscrever(evento.id)}
-              >
-                {inscritos.includes(evento.id) ? "Inscrito" : "Inscrever-se"}
-              </button>
-            </article>
-          ))}
+          {filtrados.map((evento) => ({
+            /* TODO: usar o CardEvento para cada evento filtrado */
+          }))}
         </section>
 
         <img src="/eventos.svg" alt="Estudante sentado" />
@@ -116,7 +106,11 @@ export default function Eventos() {
             <input name="local" placeholder="Local" required />
             <input name="data" type="date" required />
             <button type="submit">Adicionar</button>
-            <button type="button" className="cancelar" onClick={() => setAberto(false)}>
+            <button
+              type="button"
+              className="cancelar"
+              onClick={() => setAberto(false)}
+            >
               Cancelar
             </button>
           </form>
