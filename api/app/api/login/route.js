@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { sql } from "@/lib/db";
+import { query } from "@/lib/db";
 
 export async function POST(request) {
   const { email, senha } = await request.json();
@@ -9,9 +9,11 @@ export async function POST(request) {
     return Response.json({ erro: "Preencha todos os campos" }, { status: 400 });
   }
 
-  const [usuario] = await sql`
-    select * from usuarios where email = ${email.toLowerCase()}
-  `;
+  const resultado = await query(
+    "select * from usuarios where email = $1",
+    [email.toLowerCase()],
+  );
+  const usuario = resultado.rows[0];
 
   if (!usuario || !(await bcrypt.compare(senha, usuario.senha_hash))) {
     return Response.json({ erro: "Email ou senha inválidos" }, { status: 401 });

@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { sql } from "@/lib/db";
+import { query } from "@/lib/db";
 
 export async function POST(request) {
   const { nome, email, senha } = await request.json();
@@ -9,14 +9,15 @@ export async function POST(request) {
   }
 
   const hash = await bcrypt.hash(senha, 10);
-  const novo = await sql`
-    insert into usuarios (nome, email, senha_hash)
-    values (${nome}, ${email.toLowerCase()}, ${hash})
-    on conflict (email) do nothing
-    returning id
-  `;
+  const novo = await query(
+    `insert into usuarios (nome, email, senha_hash)
+     values ($1, $2, $3)
+     on conflict (email) do nothing
+     returning id`,
+    [nome, email.toLowerCase(), hash],
+  );
 
-  if (novo.length === 0) {
+  if (novo.rows.length === 0) {
     return Response.json({ erro: "Email já cadastrado" }, { status: 409 });
   }
 

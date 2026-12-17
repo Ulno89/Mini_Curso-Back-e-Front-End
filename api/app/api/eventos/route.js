@@ -1,13 +1,13 @@
-import { sql } from "@/lib/db";
+import { query } from "@/lib/db";
 import { usuarioLogado } from "@/lib/auth";
 
 export async function GET() {
-  const eventos = await sql`
-    select id, titulo as nome, local, to_char(data, 'YYYY-MM-DD') as data
-    from eventos
-    order by eventos.data
-  `;
-  return Response.json(eventos);
+  const resultado = await query(
+    `select id, titulo as nome, local, to_char(data, 'YYYY-MM-DD') as data
+     from eventos
+     order by data`,
+  );
+  return Response.json(resultado.rows);
 }
 
 export async function POST(request) {
@@ -21,11 +21,12 @@ export async function POST(request) {
     return Response.json({ erro: "Preencha todos os campos" }, { status: 400 });
   }
 
-  const [evento] = await sql`
-    insert into eventos (titulo, local, data)
-    values (${nome}, ${local}, ${data})
-    returning id, titulo as nome, local, to_char(data, 'YYYY-MM-DD') as data
-  `;
+  const resultado = await query(
+    `insert into eventos (titulo, local, data)
+     values ($1, $2, $3)
+     returning id, titulo as nome, local, to_char(data, 'YYYY-MM-DD') as data`,
+    [nome, local, data],
+  );
 
-  return Response.json(evento, { status: 201 });
+  return Response.json(resultado.rows[0], { status: 201 });
 }

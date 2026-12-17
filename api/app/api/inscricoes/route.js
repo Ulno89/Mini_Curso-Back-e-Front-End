@@ -1,4 +1,4 @@
-import { sql } from "@/lib/db";
+import { query } from "@/lib/db";
 import { usuarioLogado } from "@/lib/auth";
 
 export async function GET(request) {
@@ -7,10 +7,11 @@ export async function GET(request) {
     return Response.json({ erro: "Faça login" }, { status: 401 });
   }
 
-  const inscricoes = await sql`
-    select evento_id from inscricoes where usuario_id = ${usuario.id}
-  `;
-  return Response.json(inscricoes.map((i) => i.evento_id));
+  const resultado = await query(
+    "select evento_id from inscricoes where usuario_id = $1",
+    [usuario.id],
+  );
+  return Response.json(resultado.rows.map((i) => i.evento_id));
 }
 
 export async function POST(request) {
@@ -20,12 +21,16 @@ export async function POST(request) {
   }
 
   const { eventoId } = await request.json();
+  if (!eventoId) {
+    return Response.json({ erro: "Evento inválido" }, { status: 400 });
+  }
 
-  await sql`
-    insert into inscricoes (evento_id, usuario_id)
-    values (${eventoId}, ${usuario.id})
-    on conflict do nothing
-  `;
+  await query(
+    `insert into inscricoes (evento_id, usuario_id)
+     values ($1, $2)
+     on conflict do nothing`,
+    [eventoId, usuario.id],
+  );
 
   return Response.json({ mensagem: "Inscrição realizada" }, { status: 201 });
 }
